@@ -9,7 +9,7 @@ The command is pinned two ways: its ``version`` output must name the transform a
 supplies the path of a binary built from the pinned Relay commit (no lookup on PATH, no download).
 """
 
-import subprocess
+import subprocess  # nosec B404 -- fixed argv of the caller-named, version-pinned command, no shell.
 
 from .envelope import EnvelopeError
 
@@ -21,7 +21,7 @@ _TIMEOUT_S = 60
 
 def _run(cli: str, command: str, data: bytes = b""):
     try:
-        return subprocess.run(
+        return subprocess.run(  # nosec B603 -- [cli, one of two literal commands], no shell.
             [cli, command],
             input=data,
             capture_output=True,
