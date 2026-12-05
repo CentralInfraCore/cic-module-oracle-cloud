@@ -11,51 +11,65 @@ drives through the `Call` ABI, with a cryptographically signed release pipeline.
 
 ## What it does
 
-Given a declared desired OCI state (an intent), this module drives the OCI REST
-API to reconcile it. Because a WASM guest is sandboxed — no sockets, no clock,
-no ambient I/O — it does **not** call OCI directly. It reaches the network and
-secrets through **host functions** exposed by the relay's capability boundary,
-backed by the relay's existing Rust machinery:
-
-| Need | Backed by (CIC-Relay) |
-|---|---|
-| Outbound HTTP to OCI's REST API | `http-executor` — `reqwest` with an `EgressPolicy` host allowlist |
-| Request signing / secret retrieval | `vault-adapter` — Vault transit + PKI countersign, secrets as `SecretString` |
-
-The I/O happens at the host boundary, so each call is recorded — the module's
-computation stays a deterministic function of `(input intent + host responses)`,
-which keeps it provable under the CIC ProofTrace model.
+Given a declared desired OCI state (an intent), this module is designed to drive the OCI REST API to reconcile it. A
+WASM guest is sandboxed — no sockets, no clock, no ambient I/O — so it does **not** call OCI directly. Its only host
+import is `cic-flow.send`: the guest describes the request structurally, and the host validates the target against the
+operator policy, signs it with a key the guest cannot name, and sends it.
 
 ```
 [cic-module-oracle-cloud]              [CIC-Relay]
-  WASM guest (this repo)                 host functions (capability boundary)
-    Call(op, auth, data) ──ABI──►          http.request ─► http-executor → OCI REST
-    imports: http.request, vault.sign      vault.sign   ─► vault-adapter (transit/countersign)
-    OCI provisioning logic                 responses recorded into the ProofTrace
+  WASM guest (this repo)                 host (capability boundary)
+    Call(op, auth, data) ──ABI──►
+    import: cic-flow.send       ──►      policy → egress → signature → HTTP → interaction record
 ```
 
-## Status — scaffold
+## Status
 
-This is the template seed. What is **not** yet built:
+**Not production ready.** No write operation of this module has been established against live OCI through the current
+host contract. Do not point it at a tenancy you care about.
 
-- **The relay-side bridge.** The relay today exposes only a `git` host module to
-  WASM guests (`cmd/relay/git_host_funcs.go`). The `http-executor` and
-  `vault-adapter` live on the native FFI path, **not** yet as wazero host
-  functions. Exposing them as host functions — following the `git` pattern — is
-  the enabling work this module depends on.
-- **The `imports:` contract.** `abi.schema.yaml` today describes only `exports`.
-  A guest that imports host functions needs an import surface added to the
-  contract.
-- **The OCI provisioning logic** in `module/handlers.go` (or its Rust
-  equivalent).
+This section describes the `devel` branch at `a59e0fc` (2026-12-04). `main` (`5d0a327`, 2026-09-28) is 79 commits behind and
+this section makes no claim about it. There is no release: `project.yaml` is version `0.1.0` with the signature fields not
+filled in, and the repository has no GitHub release (the tag `baseline-01-2026-11-30` marks an older demonstration state).
 
-## Open decision — Go or Rust
+The eight `cic:provider` operations are implemented in Go (TinyGo guest) and dispatched by `module/abi.go`:
 
-The seed carries the template's Go/TinyGo scaffold, which keeps CI green and
-demonstrates the `Call` ABI. The final language is undecided: the host-function
-ABI is defined at the WASM import boundary (`(i32,i32,i32,i32)->i32`, JSON in
-linear memory) and is language-neutral, so a Rust guest could import the same
-host module. Both options stay open.
+| Operation | Handler | Host call | Tests (examples) | Real module through the Relay, integrated |
+|---|---|---|---|---|
+| `describe` | `module/provider.go:178` | none | `TestDescribeManifest` | no |
+| `validate` | `module/provider.go:237` | none | `TestValidateSubnet` | no |
+| `plan` | `module/provider.go:464` | none | `TestPlanLifecycleDecidesWhatTheTargetMustCarry` | no |
+| `observe` | `module/provider.go:1090` | `cic-flow.send` | `TestObserve`, `TestObservationOperationsOnlyIssueReads` | **yes**, GET only, stub provider |
+| `execute` | `module/provider.go:1269` | `cic-flow.send` | `TestACreateRunsWithoutAResourceIDAndIsRefusedWithOne`, `TestRelayIntegrationExecuteSigned` | no |
+| `poll` | `module/provider.go:855` | `cic-flow.send` | `TestPoll` | no |
+| `invoke` | `module/provider.go:771` | `cic-flow.send` | `TestInvoke`, `TestInvokeAsync` | no |
+| `destroy` | `module/provider.go:704` | `cic-flow.send` | `TestDestroy` | no |
+
+What was run at `a59e0fc`:
+
+- CI on the commit: `lint_and_test` and `docgate` succeeded; the former builds a fresh guest and requires the real-WASM create
+  tests to pass.
+- A developer run on 2026-12-05, `go test ./...` in `module/` with Go 1.26.9: 698 passed, 0 failed, 4 skipped without
+  `CIC_MODULE_WASM_PATH`; those four pass when it names the committed `module.wasm`
+  (`sha256:88ff6b03befeb87630b7e34611ec34455b7f82cda83828757836301f96f408eb`).
+- `TestHostLoadProviderOps` calls all eight operations of the committed binary with empty input; it shows dispatch and a
+  well-formed answer, not behaviour. The other tests use a mock host or a local key in place of Vault, and a fake provider.
+
+Integrated evidence is narrower: in the Relay at `c823610` the committed binary is exercised for **`observe` only**
+([`e2e_oracle_module_test.go`](https://github.com/CentralInfraCore/CIC_Relay/blob/c823610fde198107c350ee094e94859bb29671c7/cmd/relay/e2e_oracle_module_test.go), [`e2e_acceptance_test.go`](https://github.com/CentralInfraCore/CIC_Relay/blob/c823610fde198107c350ee094e94859bb29671c7/cmd/relay/e2e_acceptance_test.go),
+[CI run](https://github.com/CentralInfraCore/CIC_Relay/actions/runs/47512320321)), with synthetic trust and a stub provider, on four mapped fields. It is a developer measurement; nobody
+outside the developers has reproduced it.
+
+**Real OCI.** [`docs/design/manual-verification.md`](docs/design/manual-verification.md) records manual runs against real
+tenancies on 2026-08-04 and 2026-08-05. They called the Go handlers directly with a local key, before the module moved to
+`cic-flow.send` (2026-11-28). They are history: they do not establish the current binary, the current host contract or the
+Relay path.
+
+## Language
+
+The module on `devel` is written in Go. An earlier version of this file listed the choice between Go and Rust as open; this
+file records no further decision.
+
 
 ---
 
