@@ -12,9 +12,10 @@ drives through the `Call` ABI, with a cryptographically signed release pipeline.
 ## What it does
 
 Given a declared desired OCI state (an intent), this module is designed to drive the OCI REST API to reconcile it. A
-WASM guest is sandboxed — no sockets, no clock, no ambient I/O — so it does **not** call OCI directly. Its only host
-import is `cic-flow.send`: the guest describes the request structurally, and the host validates the target against the
-operator policy, signs it with a key the guest cannot name, and sends it.
+WASM guest is sandboxed and has no sockets, so it does **not** call OCI directly. Its only CIC host import is
+`cic-flow.send`: the guest describes the request structurally, and the host validates the target against the operator
+policy, signs it with a key the guest cannot name, and sends it. The committed binary also imports WASI preview1
+functions of the TinyGo runtime (`fd_write`, `proc_exit`, `clock_time_get`, `args_sizes_get`, `args_get`, `random_get`).
 
 ```
 [cic-module-oracle-cloud]              [CIC-Relay]
@@ -49,16 +50,21 @@ What was run at `a59e0fc`:
 
 - CI on the commit: `lint_and_test` and `docgate` succeeded; the former builds a fresh guest and requires the real-WASM create
   tests to pass.
-- A developer run on 2026-12-05, `go test ./...` in `module/` with Go 1.26.9: 698 passed, 0 failed, 4 skipped without
+- A developer run on 2026-12-05, `go test ./...` in `module/` with Go 1.26.9: 698 passed (147 tests and 551 subtests), 0 failed, 4 skipped without
   `CIC_MODULE_WASM_PATH`; those four pass when it names the committed `module.wasm`
   (`sha256:88ff6b03befeb87630b7e34611ec34455b7f82cda83828757836301f96f408eb`).
 - `TestHostLoadProviderOps` calls all eight operations of the committed binary with empty input; it shows dispatch and a
   well-formed answer, not behaviour. The other tests use a mock host or a local key in place of Vault, and a fake provider.
 
-Integrated evidence is narrower: in the Relay at `c823610` the committed binary is exercised for **`observe` only**
-([`e2e_oracle_module_test.go`](https://github.com/CentralInfraCore/CIC_Relay/blob/c823610fde198107c350ee094e94859bb29671c7/cmd/relay/e2e_oracle_module_test.go), [`e2e_acceptance_test.go`](https://github.com/CentralInfraCore/CIC_Relay/blob/c823610fde198107c350ee094e94859bb29671c7/cmd/relay/e2e_acceptance_test.go),
-[CI run](https://github.com/CentralInfraCore/CIC_Relay/actions/runs/47512320321)), with synthetic trust and a stub provider, on four mapped fields. It is a developer measurement; nobody
-outside the developers has reproduced it.
+Integrated evidence is narrower: with the Relay at `c823610` the committed binary is exercised for **`observe` only**, with
+synthetic trust and a stub provider:
+
+- [`e2e_oracle_module_test.go`](https://github.com/CentralInfraCore/CIC_Relay/blob/c823610fde198107c350ee094e94859bb29671c7/cmd/relay/e2e_oracle_module_test.go), the read through the send boundary:
+  [cross-repository run](https://github.com/CentralInfraCore/CIC_Relay/actions/runs/47512320326), which pins this module at `a59e0fc`;
+- [`e2e_acceptance_test.go`](https://github.com/CentralInfraCore/CIC_Relay/blob/c823610fde198107c350ee094e94859bb29671c7/cmd/relay/e2e_acceptance_test.go), the full acceptance on four mapped fields:
+  [acceptance run](https://github.com/CentralInfraCore/CIC_Relay/actions/runs/47512320321).
+
+These are developer measurements; nobody outside the developers has reproduced them. Production acceptance is not established.
 
 **Real OCI.** [`docs/design/manual-verification.md`](docs/design/manual-verification.md) records manual runs against real
 tenancies on 2026-08-04 and 2026-08-05. They called the Go handlers directly with a local key, before the module moved to
