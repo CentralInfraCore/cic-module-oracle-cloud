@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2025-2026 Sinkó Gábor Zoltán / CentralInfraCore
+
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+)
+
+type profileRef struct{ ID, Digest string }
+
+type pinnedProfile struct {
+	ProfileID  string `json:"profile_id"`
+	Operations []struct {
+		Name     string     `json:"name"`
+		Effect   string     `json:"effect"`
+		Request  profileRef `json:"request_schema"`
+		Response profileRef `json:"response_schema"`
+	} `json:"operations"`
+}
+
+func fileDigest(t *testing.T, path string) string {
+	t.Helper()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(raw)
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+// The manifest pins the profile bytes, the profile covers every declared operation and pins schema bodies that exist,
+// and only describe and observe can accept a payload.
+func TestABIProfilePinMatchesTheProfileAndItsSchemas(t *testing.T) {
+	manifest, err := os.ReadFile(projectYAMLPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin := regexp.MustCompile(`(?m)^  profile:\n    id: "([^"]+)"\n    digest: "([^"]+)"`).FindStringSubmatch(string(manifest))
+	if pin == nil {
+		t.Fatal("project.yaml has no abi.profile pin")
+	}
+	path := filepath.Join("abi-profile", "profile.json")
+	if got := fileDigest(t, path); got != pin[2] {
+		t.Fatalf("profile digest %s, project.yaml pins %s", got, pin[2])
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var p pinnedProfile
+	if err := json.Unmarshal(raw, &p); err != nil {
+		t.Fatal(err)
+	}
+	if p.ProfileID != pin[1] {
+		t.Fatalf("profile id %s, project.yaml pins %s", p.ProfileID, pin[1])
+	}
+	var names, admitted []string
+	for _, op := range p.Operations {
+		names = append(names, op.Name)
+		for _, ref := range []profileRef{op.Request, op.Response} {
+			file := filepath.Join("abi-profile", "schemas", strings.TrimPrefix(ref.ID, "cic:provider:")+".json")
+			if got := fileDigest(t, file); got != ref.Digest {
+				t.Fatalf("%s: %s is %s, the profile pins %s", op.Name, file, got, ref.Digest)
+			}
+		}
+		if op.Request.ID != "cic:provider:not-admitted" {
+			admitted = append(admitted, op.Name)
+		}
+	}
+	declared := regexp.MustCompile(`(?m)^  operations:\n((?:    - \S+\n)+)`).FindStringSubmatch(string(manifest))
+	if declared == nil {
+		t.Fatal("project.yaml has no abi.operations")
+	}
+	for _, line := range strings.Split(strings.TrimSpace(declared[1]), "\n") {
+		if name := strings.TrimPrefix(strings.TrimSpace(line), "- "); !slices.Contains(names, name) {
+			t.Fatalf("declared operation %q is not in the profile", name)
+		}
+	}
+	if !slices.Equal(admitted, []string{"describe", "observe"}) {
+		t.Fatalf("admitted operations %v, want describe and observe only", admitted)
+	}
+}

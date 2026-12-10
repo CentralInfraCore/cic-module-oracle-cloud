@@ -19,6 +19,16 @@
       "description": "Version of the JSON envelope format exchanged via Call (docs/contracts/en/envelope.md).",
       "minimum": 1
     },
+    "profile": {
+      "type": "object",
+      "description": "The ABI profile a host admits the module under: its id and the sha256 of the profile document's bytes.",
+      "required": ["id", "digest"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+        "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
     "exports": {
       "type": "array",
       "description": "Functions module/module.wasm must export (cicwasm.go:243-247). Checked against the compiled binary by module/abi_manifest_test.go.",

@@ -1,0 +1,119 @@
+{
+ "kind": "AbiProfile",
+ "profile_version": 1,
+ "profile_id": "cic:provider-observation@0.1.0",
+ "required_host_capabilities": [
+  "provider-http@1"
+ ],
+ "limits": {
+  "max_request_bytes": 1048576,
+  "max_response_bytes": 262144,
+  "timeout_ms": 30000
+ },
+ "operations": [
+  {
+   "name": "describe",
+   "host_boundary": "none",
+   "effect": "local",
+   "request_schema": {
+    "id": "cic:provider:describe-request",
+    "digest": "sha256:5bb566f270277f1eb09761e050b044685f4158e3dbc4f7ea63d90633a7d05170"
+   },
+   "response_schema": {
+    "id": "cic:provider:module-manifest",
+    "digest": "sha256:a02315d6a1d3790c0747ff5d93ab662ad8a8349ce7347f4a6fa2d3866f08109e"
+   }
+  },
+  {
+   "name": "validate",
+   "host_boundary": "none",
+   "effect": "local",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "observe",
+   "host_boundary": "sign+send",
+   "effect": "external-read",
+   "request_schema": {
+    "id": "cic:provider:observe-request",
+    "digest": "sha256:ee1cc266b72a68d3f9a01a9245cf35362c5998bcf00d7ddbb6a270f3448f3e80"
+   },
+   "response_schema": {
+    "id": "cic:provider:observation",
+    "digest": "sha256:9a12df3a8f8185ded89e523505caad4789ff13310edad69a52cb413facbe8c9f"
+   }
+  },
+  {
+   "name": "plan",
+   "host_boundary": "none",
+   "effect": "local",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "execute",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "poll",
+   "host_boundary": "sign+send",
+   "effect": "external-read",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "invoke",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "destroy",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  }
+ ]
+}

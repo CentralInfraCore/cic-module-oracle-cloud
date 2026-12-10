@@ -29,6 +29,14 @@ abi:
 exported by the compiled `module/module.wasm` — a missing export fails the
 build.
 
+## ABI profile pin
+
+`project.yaml` `abi.profile` names the profile a host admits the module under: its id and the sha256 of the bytes of
+`module/abi-profile/profile.json`. The current profile is observation-only: `describe` and `observe` carry real request
+and response schemas, every other declared operation carries a schema that no payload satisfies. The profile signature
+and the signer's public key belong to a release and are not kept in this repository. `module/abi_profile_pin_test.go`
+checks the pin, the schema digests and the admitted operations; it does not check how a host enforces them.
+
 ## Required WASM exports
 
 The relay host (`CIC-Relay/core/cabinet/cicwasm.go:243-247`,
