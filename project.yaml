@@ -62,6 +62,12 @@ abi:
   name: cic-module-oracle-cloud
   version: "1.0.0"
   envelopeVersion: 1
+  # The ABI profile a host admits this module under (module/abi-profile/profile.json,
+  # pinned by the sha256 of its bytes). The profile is observation-only: describe and
+  # observe carry real schemas, every other operation carries a schema nothing satisfies.
+  profile:
+    id: "cic:provider-observation@0.1.0"
+    digest: "sha256:4831e2fc086fd7afa98a8593258d243af706929e7461b489f9863ab9832053ed"
   # Functions module/module.wasm must export (cicwasm.go:243-247).
   exports:
     - allocate

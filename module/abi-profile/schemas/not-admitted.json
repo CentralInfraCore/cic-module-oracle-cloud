@@ -1,0 +1,11 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "cic:provider:not-admitted",
+ "description": "No payload satisfies this schema: the operation is declared by the module and not admitted by the observation profile.",
+ "type": "object",
+ "required": [
+  "not_admitted"
+ ],
+ "additionalProperties": false,
+ "properties": {}
+}
