@@ -1124,6 +1124,12 @@ func Observe(auth, data []byte) ([]byte, error) {
 	// semantic derivations that realize input-only fields from state.
 	eff := effectiveConfig(c, state)
 	applyDerivations(req.Kind, state, eff)
+	if req.Kind == computeInstanceKind {
+		// the relation to the subnet is not in the instance's state: one more read, and only a proven relation is reported
+		if rel := observeInstanceSubnet(req.Binding, state); rel.State == covObserved {
+			eff["subnetId"] = json.RawMessage(strconv.Quote(rel.SubnetID))
+		}
+	}
 	return okResult(observation{
 		State:           state,
 		EffectiveConfig: eff,
