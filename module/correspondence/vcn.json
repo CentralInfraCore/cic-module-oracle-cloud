@@ -1,6 +1,25 @@
 {
-  "kind": "cic:network:vcn",
+  "kind": "CICEffectiveConfigProfileV1",
+  "resource_kind": "cic:network:vcn",
   "doc": "Semantic correspondences the SDK tags cannot express: how an input-only config field is realized as a different output-only state field. Hand-authored (reviewed as code), separate from the generated schema so `make oci.generate` stays idempotent. observe applies these to complete effective_config so it is comparable to intent.",
+  "operations": [
+    "observe"
+  ],
+  "projection": [
+    "byoipv6CidrDetails",
+    "cidrBlock",
+    "cidrBlocks",
+    "compartmentId",
+    "definedTags",
+    "displayName",
+    "dnsLabel",
+    "freeformTags",
+    "ipv6PrivateCidrBlocks",
+    "isIpv6Enabled",
+    "isOracleGuaAllocationEnabled",
+    "isZprOnly",
+    "securityAttributes"
+  ],
   "derivations": [
     {
       "field": "isIpv6Enabled",

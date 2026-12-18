@@ -21,10 +21,12 @@
 //
 //	the list read gave no answer, an error status, or a body that is not a list of objects
 //	the answer is paged (opc-next-page): the list is incomplete
-//	an attachment names another instance than the one read
-//	an attachment is in a transitional state (ATTACHING, DETACHING): the relation is changing
-//	no live attachment, or more than one: the single-subnet reading of subnetId does not hold
+//	no live (ATTACHED) attachment of this instance, or more than one
 //	the one live attachment is not the primary VNIC (nicIndex 0), or its subnetId is not a subnet OCID
+//
+// The last two lines are the profile's rule (correspondence/instance.json), written once and applied here and by
+// the relay's offline verifier. An attachment that is changing (ATTACHING, DETACHING) or gone does not count as
+// live and no longer blocks the relation; a changing one beside a live primary VNIC leaves the live one's subnet.
 //
 // Status: the derivation is pure and unit-tested; the signed read is tested against the MOCK host only.
 // Nothing here has been measured against a real OCI tenancy, and the host's send policy does not yet
@@ -53,14 +55,6 @@ type subnetRelation struct {
 	Why string
 }
 
-// vnicAttachment is the part of an OCI VnicAttachment this module reads.
-type vnicAttachment struct {
-	InstanceID     string `json:"instanceId"`
-	SubnetID       string `json:"subnetId"`
-	LifecycleState string `json:"lifecycleState"`
-	NicIndex       *int   `json:"nicIndex"`
-}
-
 // relationUnobserved is a verdict that says nothing was learned.
 func relationUnobserved(why string) subnetRelation {
 	return subnetRelation{State: covUnobserved, Why: why}
@@ -83,39 +77,32 @@ func deriveInstanceSubnet(instanceID string, o getOutcome, nextPage string) subn
 	if nextPage != "" {
 		return relationUnknown("the attachment list is paged: it is incomplete")
 	}
-	var list []vnicAttachment
+	var list []map[string]json.RawMessage
 	if err := json.Unmarshal(o.Body, &list); err != nil || list == nil {
 		return relationUnknown("the attachment answer is not a list of objects")
 	}
-	var live []vnicAttachment
-	for _, a := range list {
-		if a.InstanceID != instanceID {
-			return relationUnknown("an attachment names another instance")
+	// the rule is the profile's, the one the offline verifier applies to the recorded list: the unique live attachment of this
+	// instance, which must also be the primary one and name a subnet OCID
+	rule, ok := subnetDerivation()
+	if !ok {
+		return relationUnknown("the correspondence profile of the instance has no subnet rule")
+	}
+	v, found := selectUnique(rule, list, instanceID)
+	var id string
+	if !found || json.Unmarshal(v, &id) != nil {
+		return relationUnknown("no single live primary attachment with a subnet OCID: omission is not proof that there is no subnet")
+	}
+	return subnetRelation{SubnetID: id, State: covObserved}
+}
+
+// subnetDerivation is the profile's rule for the instance's subnetId.
+func subnetDerivation() (derivation, bool) {
+	for _, d := range correspondences()[computeInstanceKind] {
+		if d.Field == "subnetId" && d.Rule == ruleSelectUnique {
+			return d, true
 		}
-		switch a.LifecycleState {
-		case "ATTACHED":
-			live = append(live, a)
-		case "DETACHED":
-			// gone: not part of the relation
-		default: // ATTACHING, DETACHING, or a state this module does not know
-			return relationUnknown("an attachment is changing or in an unknown state")
-		}
 	}
-	switch len(live) {
-	case 0:
-		return relationUnknown("no live attachment: omission is not proof that there is no subnet")
-	case 1:
-	default:
-		return relationUnknown("more than one live attachment: subnetId would not be one subnet")
-	}
-	a := live[0]
-	if a.NicIndex == nil || *a.NicIndex != 0 {
-		return relationUnknown("the live attachment is not the primary VNIC")
-	}
-	if !wellFormedOCID("cic:network:subnet", a.SubnetID) {
-		return relationUnknown("the attachment's subnetId is not a subnet OCID")
-	}
-	return subnetRelation{SubnetID: a.SubnetID, State: covObserved}
+	return derivation{}, false
 }
 
 // attachmentsQueryPath is the request path of the attachment list for one instance in one compartment, query
