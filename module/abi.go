@@ -60,6 +60,8 @@ func Call(opPtr, opLen, authPtr, authLen, dataPtr, dataLen uint32) uint64 {
 		out, derr = Invoke(auth, data)
 	case "destroy":
 		out, derr = Destroy(auth, data)
+	case opCreateVcn:
+		out, derr = ProposeCreateVcn(auth, data)
 	default:
 		return pack(marshalErr(CodeInput, "unknown op: "+op))
 	}

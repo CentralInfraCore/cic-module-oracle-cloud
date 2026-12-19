@@ -1,7 +1,7 @@
 {
  "kind": "AbiProfile",
  "profile_version": 1,
- "profile_id": "cic:provider-observation@0.1.0",
+ "profile_id": "cic:provider-controlled-write@0.1.0",
  "required_host_capabilities": [
   "provider-http@1"
  ],
@@ -113,6 +113,19 @@
    "response_schema": {
     "id": "cic:provider:not-admitted",
     "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "create_vcn",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:create-vcn-request",
+    "digest": "sha256:c6a186dcba3b1dad9f6dcb78cc358fdb388b2bd0cc2954cb9256305f732c4e14"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:f64784da3873029d6a38d1837b4f01db28347014e062cee646a803ea639dece6"
    }
   }
  ]

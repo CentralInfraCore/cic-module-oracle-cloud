@@ -1,0 +1,41 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "cic:provider:proposal",
+ "description": "What the module reports of the request it proposed: the digests only. The request itself is held by the host.",
+ "type": "object",
+ "required": [
+  "status",
+  "operation",
+  "method",
+  "path",
+  "body_sha256",
+  "execution_digest"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "status": {
+   "type": "string",
+   "const": "proposed"
+  },
+  "operation": {
+   "type": "string",
+   "minLength": 1
+  },
+  "method": {
+   "type": "string",
+   "const": "POST"
+  },
+  "path": {
+   "type": "string",
+   "pattern": "^/[0-9]{8}/[a-zA-Z0-9/_-]+$"
+  },
+  "body_sha256": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "execution_digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  }
+ }
+}

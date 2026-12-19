@@ -1277,12 +1277,26 @@ func Execute(auth, data []byte) ([]byte, error) {
 	if err := json.Unmarshal(data, &req); err != nil {
 		return errResult(&providerError{Class: classValidation, Message: "execute-request is not valid JSON: " + err.Error()})
 	}
+	c, derived, config, pe := checkExecuteRequest(req)
+	if pe != nil {
+		return errResult(pe)
+	}
+	result := executeSteps(c, req.Plan.ProviderOperations, config, req.Binding)
+	result.ExecutionDigest = derived.ExecutionDigest
+	return okResult(result)
+}
+
+// checkExecuteRequest runs every check that stands before a plan is acted on, for execute and for a proposal alike: the binding,
+// the resource id, the registry (M3), the plan binding (M4a) and the desired config. It returns the kind's contract, the plan
+// derived again and the config.
+func checkExecuteRequest(req executeRequest) (resourceContract, executionPlan, map[string]json.RawMessage, *providerError) {
+	var none resourceContract
 	if req.Binding.Host == "" || req.Binding.KeyID == "" {
-		return errResult(&providerError{Class: classValidation, FieldPath: "binding", Message: "binding.host and binding.key_id are required"})
+		return none, executionPlan{}, nil, &providerError{Class: classValidation, FieldPath: "binding", Message: "binding.host and binding.key_id are required"}
 	}
 	c, ok := resourceContracts()[req.Kind]
 	if !ok {
-		return errResult(&providerError{Class: classValidation, FieldPath: "kind", Message: "no contract for kind " + req.Kind})
+		return none, executionPlan{}, nil, &providerError{Class: classValidation, FieldPath: "kind", Message: "no contract for kind " + req.Kind}
 	}
 	// binding.resource_id is spliced into the path of every step whose EXECUTED path
 	// has a placeholder (templatePath), and into every step the registry does not
@@ -1293,7 +1307,7 @@ func Execute(auth, data []byte) ([]byte, error) {
 	for _, po := range req.Plan.ProviderOperations {
 		if c.operations[po.Operation].role != roleCreate || pathSplicesID(po.Path) {
 			if pe := validateBindingResourceID(req.Kind, req.Binding.ResourceID); pe != nil {
-				return errResult(pe)
+				return none, executionPlan{}, nil, pe
 			}
 			break
 		}
@@ -1303,23 +1317,20 @@ func Execute(auth, data []byte) ([]byte, error) {
 	// this kind's registry with exactly the registry's method and path. Decided for
 	// the whole plan before any step runs.
 	if pe := checkPlanAgainstRegistry(c, req.Plan.ProviderOperations); pe != nil {
-		return errResult(pe)
+		return none, executionPlan{}, nil, pe
 	}
 
 	// M4a: the plan, the desired and observed state it comes from, and the target it
 	// runs on must agree with each other and with the plan derived from them again.
 	derived, pe := checkPlanBinding(req)
 	if pe != nil {
-		return errResult(pe)
+		return none, executionPlan{}, nil, pe
 	}
 	config, err := decodeObject(req.Desired.Data)
 	if err != nil {
-		return errResult(&providerError{Class: classSchema, FieldPath: "desired.data", Message: err.Error()})
+		return none, executionPlan{}, nil, &providerError{Class: classSchema, FieldPath: "desired.data", Message: err.Error()}
 	}
-
-	result := executeSteps(c, req.Plan.ProviderOperations, config, req.Binding)
-	result.ExecutionDigest = derived.ExecutionDigest
-	return okResult(result)
+	return c, derived, config, nil
 }
 
 // checkPlanBinding is the M4a gate. Before anything is signed it requires that the
@@ -1707,13 +1718,9 @@ type sendFault struct {
 	Detail string `json:"detail,omitempty"`
 }
 
-// actuateSigned is the shared sign+send core used by observe, execute, invoke, destroy and poll:
-// it describes the request structurally (method, host, path, query, intent, body) and hands it to
-// cic-flow.send. The HOST validates the target against the operator policy, builds the canonical
-// string, signs it with a key the guest cannot name, sends it, and answers with the HTTP result
-// only. operation is the ABI operation name carried as the intent. The error text keeps the host's
-// contract code so a denial is never mistaken for a transport hiccup.
-func actuateSigned(operation string, b execBinding, method, path string, body []byte, ifMatch string) (status int, headers map[string]string, respBody []byte, err error) {
+// buildSendHTTP is the structural description of one request: the path is split from its query, If-Match is the guest's one
+// header and the body, when there is one, travels as base64.
+func buildSendHTTP(b execBinding, method, path string, body []byte, ifMatch string) sendHTTP {
 	hr := sendHTTP{Method: method, Host: b.Host, Path: path}
 	// The policy validates path and query separately (SS-03), so a path that already carries a
 	// query string is split into the two structural fields rather than sent as one opaque string.
@@ -1734,6 +1741,11 @@ func actuateSigned(operation string, b execBinding, method, path string, body []
 	if len(body) > 0 {
 		hr.Body = &sendBody{Base64: base64.StdEncoding.EncodeToString(body)}
 	}
+	return hr
+}
+
+// marshalSend is the structured cic-flow.send request for one HTTP request and its intent.
+func marshalSend(operation string, b execBinding, hr sendHTTP) []byte {
 	reqJSON, _ := json.Marshal(sendRequest{
 		V:              1,
 		SigningProfile: ociSigningProfile,
@@ -1741,6 +1753,18 @@ func actuateSigned(operation string, b execBinding, method, path string, body []
 		Request:        hr,
 		Intent:         sendIntent{Operation: operation, ResourceID: b.ResourceID, BindingDigest: b.BindingDigest},
 	})
+	return reqJSON
+}
+
+// actuateSigned is the shared sign+send core used by observe, execute, invoke, destroy and poll:
+// it describes the request structurally (method, host, path, query, intent, body) and hands it to
+// cic-flow.send. The HOST validates the target against the operator policy, builds the canonical
+// string, signs it with a key the guest cannot name, sends it, and answers with the HTTP result
+// only. operation is the ABI operation name carried as the intent. The error text keeps the host's
+// contract code so a denial is never mistaken for a transport hiccup.
+func actuateSigned(operation string, b execBinding, method, path string, body []byte, ifMatch string) (status int, headers map[string]string, respBody []byte, err error) {
+	hr := buildSendHTTP(b, method, path, body, ifMatch)
+	reqJSON := marshalSend(operation, b, hr)
 	raw, err := callHostSend(reqJSON)
 	if err != nil {
 		return 0, nil, nil, fmt.Errorf("send: %s", err.Error())
