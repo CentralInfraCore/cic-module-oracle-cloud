@@ -55,12 +55,12 @@
    "host_boundary": "none",
    "effect": "local",
    "request_schema": {
-    "id": "cic:provider:not-admitted",
-    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+    "id": "cic:provider:plan-request",
+    "digest": "sha256:55c8f12caf49e519a0bbf5a23e9843355da5bd8f6783e5e932413ba86331971d"
    },
    "response_schema": {
-    "id": "cic:provider:not-admitted",
-    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+    "id": "cic:provider:plan-response",
+    "digest": "sha256:1c60c609b1f2f3d3193f844e79eb772e7c1e2414f3b2b2dca66074369bcfbfd4"
    }
   },
   {
