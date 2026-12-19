@@ -66,6 +66,12 @@ func Call(opPtr, opLen, authPtr, authLen, dataPtr, dataLen uint32) uint64 {
 		out, derr = ProposeDeleteVcn(auth, data)
 	case opUpdateVcn:
 		out, derr = ProposeUpdateVcn(auth, data)
+	case opCreateSubnet:
+		out, derr = ProposeCreateSubnet(auth, data)
+	case opUpdateSubnet:
+		out, derr = ProposeUpdateSubnet(auth, data)
+	case opDeleteSubnet:
+		out, derr = ProposeDeleteSubnet(auth, data)
 	default:
 		return pack(marshalErr(CodeInput, "unknown op: "+op))
 	}

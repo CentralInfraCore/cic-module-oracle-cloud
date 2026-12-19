@@ -26,6 +26,17 @@ const opCreateVcn = "create_vcn"
 // kindVcn is the resource kind opCreateVcn proposes for.
 const kindVcn = "cic:network:vcn"
 
+// kindSubnet is the resource kind opCreateSubnet proposes for.
+const kindSubnet = "cic:network:subnet"
+
+// The ABI operations that propose the writes of a subnet; each is also the operation token of the write in the operator's send policy and
+// in the Decision. They are the same mechanism as the VCN's, bound to the other kind.
+const (
+	opCreateSubnet = "create_subnet"
+	opUpdateSubnet = "update_subnet"
+	opDeleteSubnet = "delete_subnet"
+)
+
 // proposalResult is what the module reports of its own proposal: the request it handed to the host, by its digests. The request
 // itself is held by the host.
 type proposalResult struct {
@@ -47,25 +58,35 @@ const opUpdateVcn = "update_vcn"
 // execute apply unchanged), hands it to the host as a proposal and reports it. It never sends and never acts on the answer other
 // than to require that the host took the proposal.
 func ProposeCreateVcn(auth, data []byte) ([]byte, error) {
-	return proposeVcn(data, opCreateVcn, roleCreate)
+	return proposeWrite(data, opCreateVcn, kindVcn, roleCreate)
+}
+
+// ProposeCreateSubnet is ProposeCreateVcn for a subnet.
+func ProposeCreateSubnet(auth, data []byte) ([]byte, error) {
+	return proposeWrite(data, opCreateSubnet, kindSubnet, roleCreate)
+}
+
+// ProposeUpdateSubnet is ProposeUpdateVcn for a subnet.
+func ProposeUpdateSubnet(auth, data []byte) ([]byte, error) {
+	return proposeWrite(data, opUpdateSubnet, kindSubnet, roleUpdate)
 }
 
 // ProposeUpdateVcn is ProposeCreateVcn for the update of an existing VCN: the plan is exactly one update of the bound resource, the
 // request names the resource and carries the observed revision as If-Match, and the body holds only the fields the registry lets an
 // update change (a create-only or reserved field is never rendered into it).
 func ProposeUpdateVcn(auth, data []byte) ([]byte, error) {
-	return proposeVcn(data, opUpdateVcn, roleUpdate)
+	return proposeWrite(data, opUpdateVcn, kindVcn, roleUpdate)
 }
 
-// proposeVcn is the one proposal mechanism of both writes: the checks of execute, exactly one provider operation of the wanted role,
+// proposeWrite is the one proposal mechanism of the create and the update of every kind it serves: the checks of execute, exactly one provider operation of the wanted role,
 // the body rendered by the same code as execute, and the request handed to the host under the proposal intent.
-func proposeVcn(data []byte, abiOp, role string) ([]byte, error) {
+func proposeWrite(data []byte, abiOp, kind, role string) ([]byte, error) {
 	var req executeRequest
 	if err := json.Unmarshal(data, &req); err != nil {
 		return errResult(&providerError{Class: classValidation, Message: "propose-request is not valid JSON: " + err.Error()})
 	}
-	if req.Kind != kindVcn {
-		return errResult(&providerError{Class: classValidation, FieldPath: "kind", Message: abiOp + " proposes for " + kindVcn + " only"})
+	if req.Kind != kind {
+		return errResult(&providerError{Class: classValidation, FieldPath: "kind", Message: abiOp + " proposes for " + kind + " only"})
 	}
 	c, derived, config, pe := checkExecuteRequest(req)
 	if pe != nil {
@@ -114,12 +135,22 @@ const opDeleteVcn = "delete_vcn"
 // has no plan and no body: the request is the registry's delete operation of the kind on the bound resource, conditional on the
 // observed revision. It never sends; whether the host sends anything is the host's decision, from its own derivation.
 func ProposeDeleteVcn(auth, data []byte) ([]byte, error) {
+	return proposeDelete(data, opDeleteVcn, kindVcn)
+}
+
+// ProposeDeleteSubnet is ProposeDeleteVcn for a subnet.
+func ProposeDeleteSubnet(auth, data []byte) ([]byte, error) {
+	return proposeDelete(data, opDeleteSubnet, kindSubnet)
+}
+
+// proposeDelete is the one proposal mechanism of the delete of every kind it serves.
+func proposeDelete(data []byte, abiOp, kind string) ([]byte, error) {
 	var req destroyRequest
 	if err := json.Unmarshal(data, &req); err != nil {
-		return errResult(&providerError{Class: classValidation, Message: "delete-vcn-request is not valid JSON: " + err.Error()})
+		return errResult(&providerError{Class: classValidation, Message: abiOp + " request is not valid JSON: " + err.Error()})
 	}
-	if req.Kind != kindVcn {
-		return errResult(&providerError{Class: classValidation, FieldPath: "kind", Message: opDeleteVcn + " proposes for " + kindVcn + " only"})
+	if req.Kind != kind {
+		return errResult(&providerError{Class: classValidation, FieldPath: "kind", Message: abiOp + " proposes for " + kind + " only"})
 	}
 	opName, op, perr := resolveOp(req.Kind, roleDelete, req.Binding)
 	if perr != nil {

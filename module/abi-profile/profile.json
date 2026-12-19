@@ -153,6 +153,45 @@
     "id": "cic:provider:proposal",
     "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
    }
+  },
+  {
+   "name": "create_subnet",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:create-subnet-request",
+    "digest": "sha256:e8f2c5ad37787b4a5778aa477e0a862b5a12f42df9c3e0f7193a1ca62f88fc45"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "update_subnet",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:update-subnet-request",
+    "digest": "sha256:193b13e62a284dc6270acb5d04d4f44a7dd7968e879455fcb33b223f7c7f6ef7"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "delete_subnet",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:delete-subnet-request",
+    "digest": "sha256:d9b5ec59df3a111c0ab85626f33866cea573cb9678ffe4fd63ff88f3e1e07a89"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
   }
  ]
 }
