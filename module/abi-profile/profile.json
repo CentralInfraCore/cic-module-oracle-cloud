@@ -125,7 +125,7 @@
    },
    "response_schema": {
     "id": "cic:provider:proposal",
-    "digest": "sha256:f64784da3873029d6a38d1837b4f01db28347014e062cee646a803ea639dece6"
+    "digest": "sha256:22bad34de2486249f8821ddcd371188042201458638b8a6b6cfc12b4ab49585a"
    }
   }
  ]
