@@ -1,0 +1,27 @@
+{
+  "kind": "CICEffectiveConfigProfileV1",
+  "resource_kind": "cic:network:subnet",
+  "doc": "Semantic correspondences the SDK tags cannot express. A subnet reads back every field its config surface accepts under the same name, so no field is derived from another: the profile only fixes which fields complete the effective_config (the projection) and declares that observe applies it. Hand-authored (reviewed as code), separate from the generated schema so `make oci.generate` stays idempotent. The registry-side meaning of these fields (SubnetOracleCloud) is the cic-schema-registry correspondence; this document is the module-side completion the relay's offline verifier takes.",
+  "operations": [
+    "observe"
+  ],
+  "projection": [
+    "availabilityDomain",
+    "cidrBlock",
+    "compartmentId",
+    "definedTags",
+    "dhcpOptionsId",
+    "displayName",
+    "dnsLabel",
+    "freeformTags",
+    "ipv4CidrBlocks",
+    "ipv6CidrBlock",
+    "ipv6CidrBlocks",
+    "prohibitInternetIngress",
+    "prohibitPublicIpOnVnic",
+    "routeTableId",
+    "securityListIds",
+    "vcnId"
+  ],
+  "derivations": []
+}

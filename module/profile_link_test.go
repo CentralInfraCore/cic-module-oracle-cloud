@@ -20,10 +20,11 @@ import (
 var pinnedProfileDigests = map[string]string{
 	"cic:network:vcn":      "sha256:81d5c26b320b1d9cb80714a0eaee958d2e2595e1fb91d4f2b2a96592889b5e65",
 	"cic:compute:instance": "sha256:7ea0b0b5d11f2f472d4c5cfff31d8bc1cacf86715a4d98a8016d3e01e025b859",
+	"cic:network:subnet":   "sha256:d864247eb3afb41b1760a5b2000b8224fe7713b5a26ae7309e3e9b03db173af2",
 }
 
 func TestTheCorrespondenceDocumentsAreTheOnesTheVerifierPins(t *testing.T) {
-	docs := map[string][]byte{"cic:network:vcn": vcnCorrespondence, "cic:compute:instance": instanceCorrespondence}
+	docs := map[string][]byte{"cic:network:vcn": vcnCorrespondence, "cic:compute:instance": instanceCorrespondence, "cic:network:subnet": subnetCorrespondence}
 	for kind, raw := range docs {
 		sum := sha256.Sum256(raw)
 		if got := "sha256:" + hex.EncodeToString(sum[:]); got != pinnedProfileDigests[kind] {
@@ -33,7 +34,7 @@ func TestTheCorrespondenceDocumentsAreTheOnesTheVerifierPins(t *testing.T) {
 }
 
 func TestTheProfilesProjectionIsTheContractsFieldsAndItIsTheOneDefinition(t *testing.T) {
-	for kind, raw := range map[string][]byte{"cic:network:vcn": vcnCorrespondence, "cic:compute:instance": instanceCorrespondence} {
+	for kind, raw := range map[string][]byte{"cic:network:vcn": vcnCorrespondence, "cic:compute:instance": instanceCorrespondence, "cic:network:subnet": subnetCorrespondence} {
 		var p profileDoc
 		if err := json.Unmarshal(raw, &p); err != nil {
 			t.Fatal(err)
@@ -53,7 +54,7 @@ func TestTheProfilesProjectionIsTheContractsFieldsAndItIsTheOneDefinition(t *tes
 			t.Errorf("%s: the projection is not sorted", kind)
 		}
 		// the module reads its derivations from this very document
-		if !reflect.DeepEqual(correspondences()[kind], p.Derivations) {
+		if len(correspondences()[kind]) != len(p.Derivations) || (len(p.Derivations) > 0 && !reflect.DeepEqual(correspondences()[kind], p.Derivations)) {
 			t.Errorf("%s: the module's derivations are not the document's", kind)
 		}
 	}

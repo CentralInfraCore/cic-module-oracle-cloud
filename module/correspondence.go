@@ -28,13 +28,18 @@ var vcnCorrespondence []byte
 //go:embed correspondence/instance.json
 var instanceCorrespondence []byte
 
+// subnetCorrespondence is the same for the subnet kind.
+//
+//go:embed correspondence/subnet.json
+var subnetCorrespondence []byte
+
 // embeddedCorrespondences is every correspondence contract compiled in. Each is a
 // CICEffectiveConfigProfileV1 document: the one definition of how the effective
 // configuration of its resource kind follows from the read, which the relay's
 // offline verifier takes (pinned by the digest of these exact bytes) and applies
 // without knowing a field or a provider. This module applies the same document;
 // it keeps no second, hand-written statement of the same rules.
-var embeddedCorrespondences = [][]byte{vcnCorrespondence, instanceCorrespondence}
+var embeddedCorrespondences = [][]byte{vcnCorrespondence, instanceCorrespondence, subnetCorrespondence}
 
 // profileKind is the kind of a correspondence document.
 const profileKind = "CICEffectiveConfigProfileV1"
