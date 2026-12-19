@@ -68,7 +68,7 @@ abi:
   # module builds the request of a create and the host decides what is sent (propose.go).
   profile:
     id: "cic:provider-controlled-write@0.1.0"
-    digest: "sha256:5413381f919db782bef6adc62c66079f158932cb622c99999f17315cb692d1c3"
+    digest: "sha256:51792aef27511de6e886bc43937a41d372e34d59a92d54bcb2ca3452a55f69b0"
   # Functions module/module.wasm must export (cicwasm.go:243-247).
   exports:
     - allocate

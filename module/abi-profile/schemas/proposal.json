@@ -95,36 +95,46 @@
    }
   }
  },
- "oneOf": [
-  {
-   "required": [
-    "result"
-   ],
-   "not": {
-    "required": [
-     "error"
-    ]
-   },
-   "properties": {
-    "status": {
-     "const": "ok"
-    }
+ "if": {
+  "required": [
+   "status"
+  ],
+  "properties": {
+   "status": {
+    "const": "ok"
    }
-  },
-  {
+  }
+ },
+ "then": {
+  "required": [
+   "result"
+  ],
+  "properties": {
+   "error": {
+    "type": "null"
+   }
+  }
+ },
+ "else": {
+  "if": {
    "required": [
-    "error"
+    "status"
    ],
-   "not": {
-    "required": [
-     "result"
-    ]
-   },
    "properties": {
     "status": {
      "const": "error"
     }
    }
+  },
+  "then": {
+   "required": [
+    "error"
+   ],
+   "properties": {
+    "result": {
+     "type": "null"
+    }
+   }
   }
- ]
+ }
 }
