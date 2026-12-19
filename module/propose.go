@@ -105,3 +105,42 @@ func proposeVcn(data []byte, abiOp, role string) ([]byte, error) {
 	sum := sha256.Sum256(body)
 	return okResult(proposalResult{Status: "proposed", Operation: po.Operation, Method: po.Method, Path: path, BodySHA256: "sha256:" + hex.EncodeToString(sum[:]), ExecutionDigest: derived.ExecutionDigest})
 }
+
+// opDeleteVcn is the ABI operation that proposes the delete of a VCN; it is also the operation token of the delete in the operator's
+// send policy and in the Decision.
+const opDeleteVcn = "delete_vcn"
+
+// ProposeDeleteVcn builds the request of the delete of an existing VCN, hands it to the host as a proposal and reports it. A delete
+// has no plan and no body: the request is the registry's delete operation of the kind on the bound resource, conditional on the
+// observed revision. It never sends; whether the host sends anything is the host's decision, from its own derivation.
+func ProposeDeleteVcn(auth, data []byte) ([]byte, error) {
+	var req destroyRequest
+	if err := json.Unmarshal(data, &req); err != nil {
+		return errResult(&providerError{Class: classValidation, Message: "delete-vcn-request is not valid JSON: " + err.Error()})
+	}
+	if req.Kind != kindVcn {
+		return errResult(&providerError{Class: classValidation, FieldPath: "kind", Message: opDeleteVcn + " proposes for " + kindVcn + " only"})
+	}
+	opName, op, perr := resolveOp(req.Kind, roleDelete, req.Binding)
+	if perr != nil {
+		return errResult(perr)
+	}
+	if !pathSplicesID(op.path) {
+		return errResult(&providerError{Class: classValidation, FieldPath: "plan.provider_operations", Message: "the delete operation names the resource in its path"})
+	}
+	if req.Binding.Revision == "" {
+		return errResult(&providerError{Class: classValidation, FieldPath: "binding.revision", Message: "a delete proposal carries the observed revision it is made against"})
+	}
+	path := opPath(req.Binding, op.path)
+	raw, err := callHostSend(marshalSend(proposalIntent, req.Binding, buildSendHTTP(req.Binding, op.method, path, nil, req.Binding.Revision)))
+	if err != nil {
+		return errResult(&providerError{Class: classTransport, Message: "proposal: " + err.Error()})
+	}
+	var resp sendResponse
+	if json.Unmarshal(raw, &resp) != nil || resp.Outcome != proposalOutcome {
+		return errResult(&providerError{Class: classProvider, Message: "the host did not take the proposal"})
+	}
+	empty := sha256.Sum256(nil)
+	exec := sha256.Sum256([]byte("cic-delete-execution-v1\n" + req.Kind + "\n" + opName + "\n" + req.Binding.ResourceID + "\n" + req.Binding.Revision + "\n" + req.Binding.BindingDigest))
+	return okResult(proposalResult{Status: "proposed", Operation: opName, Method: op.method, Path: path, BodySHA256: "sha256:" + hex.EncodeToString(empty[:]), ExecutionDigest: "sha256:" + hex.EncodeToString(exec[:])})
+}

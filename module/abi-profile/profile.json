@@ -125,7 +125,7 @@
    },
    "response_schema": {
     "id": "cic:provider:proposal",
-    "digest": "sha256:a19629aee37bbf3cfcfad61585b1ef80ba2873f76ed773beefc0d77f449dd155"
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
    }
   },
   {
@@ -138,7 +138,20 @@
    },
    "response_schema": {
     "id": "cic:provider:proposal",
-    "digest": "sha256:a19629aee37bbf3cfcfad61585b1ef80ba2873f76ed773beefc0d77f449dd155"
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "delete_vcn",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:delete-vcn-request",
+    "digest": "sha256:2231a1da78bdfa81a623e71e615ce8f79f95c7756c5d9eac33423e4305e3ef7d"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
    }
   }
  ]
