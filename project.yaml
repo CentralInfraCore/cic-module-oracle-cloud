@@ -63,12 +63,12 @@ abi:
   version: "1.0.0"
   envelopeVersion: 1
   # The ABI profile a host admits this module under (module/abi-profile/profile.json,
-  # pinned by the sha256 of its bytes). describe, observe, plan and create_vcn carry real schemas,
+  # pinned by the sha256 of its bytes). describe, observe, plan, create_vcn and update_vcn carry real schemas,
   # every other operation carries a schema nothing satisfies. create_vcn is a proposal: the
   # module builds the request of a create and the host decides what is sent (propose.go).
   profile:
     id: "cic:provider-controlled-write@0.1.0"
-    digest: "sha256:31996afb4a3626cac97ee0641ad13d8660d258ff45cfc06892e00dd7c946e21e"
+    digest: "sha256:530368ba0e67a0b4a6dc569740d09550c49c3dcba44b1604af490d1bb79d4665"
   # Functions module/module.wasm must export (cicwasm.go:243-247).
   exports:
     - allocate
@@ -87,6 +87,7 @@ abi:
     - invoke
     - destroy
     - create_vcn
+    - update_vcn
   # Host functions this module REQUIRES for the sign+send ops (observe/execute/
   # poll/invoke/destroy): cic-flow.send only. The guest describes the request
   # structurally (method, host, path, intent, body); the HOST validates the target

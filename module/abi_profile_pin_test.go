@@ -38,7 +38,7 @@ func fileDigest(t *testing.T, path string) string {
 }
 
 // The manifest pins the profile bytes, the profile covers every declared operation and pins schema bodies that exist,
-// and only describe, observe, plan and create_vcn can accept a payload.
+// and only describe, observe, plan, create_vcn and update_vcn can accept a payload.
 func TestABIProfilePinMatchesTheProfileAndItsSchemas(t *testing.T) {
 	manifest, err := os.ReadFile(projectYAMLPath)
 	if err != nil {
@@ -85,7 +85,7 @@ func TestABIProfilePinMatchesTheProfileAndItsSchemas(t *testing.T) {
 			t.Fatalf("declared operation %q is not in the profile", name)
 		}
 	}
-	if !slices.Equal(admitted, []string{"describe", "observe", "plan", "create_vcn"}) {
-		t.Fatalf("admitted operations %v, want describe, observe, plan and create_vcn only", admitted)
+	if !slices.Equal(admitted, []string{"describe", "observe", "plan", "create_vcn", "update_vcn"}) {
+		t.Fatalf("admitted operations %v, want describe, observe, plan, create_vcn and update_vcn only", admitted)
 	}
 }

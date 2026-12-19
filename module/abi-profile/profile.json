@@ -125,7 +125,20 @@
    },
    "response_schema": {
     "id": "cic:provider:proposal",
-    "digest": "sha256:9a93cd0fc1f402a4ed252227bb7c537d38bba60a5175e5fda62d2a4a60c53c92"
+    "digest": "sha256:a19629aee37bbf3cfcfad61585b1ef80ba2873f76ed773beefc0d77f449dd155"
+   }
+  },
+  {
+   "name": "update_vcn",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:update-vcn-request",
+    "digest": "sha256:8d28f08b64665651828a3bdee833670a80bb8a9539a77b0d24482af7aeec9a9d"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:a19629aee37bbf3cfcfad61585b1ef80ba2873f76ed773beefc0d77f449dd155"
    }
   }
  ]

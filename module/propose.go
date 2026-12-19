@@ -39,31 +39,62 @@ type proposalResult struct {
 	ExecutionDigest string `json:"execution_digest"`
 }
 
+// opUpdateVcn is the ABI operation that proposes the update of a VCN; it is also the operation token of the update in the operator's
+// send policy and in the Decision.
+const opUpdateVcn = "update_vcn"
+
 // ProposeCreateVcn builds the request of the create of a VCN from the approved plan, desired state and target (the checks of
 // execute apply unchanged), hands it to the host as a proposal and reports it. It never sends and never acts on the answer other
 // than to require that the host took the proposal.
 func ProposeCreateVcn(auth, data []byte) ([]byte, error) {
+	return proposeVcn(data, opCreateVcn, roleCreate)
+}
+
+// ProposeUpdateVcn is ProposeCreateVcn for the update of an existing VCN: the plan is exactly one update of the bound resource, the
+// request names the resource and carries the observed revision as If-Match, and the body holds only the fields the registry lets an
+// update change (a create-only or reserved field is never rendered into it).
+func ProposeUpdateVcn(auth, data []byte) ([]byte, error) {
+	return proposeVcn(data, opUpdateVcn, roleUpdate)
+}
+
+// proposeVcn is the one proposal mechanism of both writes: the checks of execute, exactly one provider operation of the wanted role,
+// the body rendered by the same code as execute, and the request handed to the host under the proposal intent.
+func proposeVcn(data []byte, abiOp, role string) ([]byte, error) {
 	var req executeRequest
 	if err := json.Unmarshal(data, &req); err != nil {
 		return errResult(&providerError{Class: classValidation, Message: "propose-request is not valid JSON: " + err.Error()})
 	}
 	if req.Kind != kindVcn {
-		return errResult(&providerError{Class: classValidation, FieldPath: "kind", Message: opCreateVcn + " proposes for " + kindVcn + " only"})
+		return errResult(&providerError{Class: classValidation, FieldPath: "kind", Message: abiOp + " proposes for " + kindVcn + " only"})
 	}
 	c, derived, config, pe := checkExecuteRequest(req)
 	if pe != nil {
 		return errResult(pe)
 	}
 	if len(req.Plan.ProviderOperations) != 1 {
-		return errResult(&providerError{Class: classValidation, FieldPath: "plan.provider_operations", Message: "a proposal is for exactly one create operation"})
+		return errResult(&providerError{Class: classValidation, FieldPath: "plan.provider_operations", Message: "a proposal is for exactly one " + role + " operation"})
 	}
 	po := req.Plan.ProviderOperations[0]
-	if c.operations[po.Operation].role != roleCreate || pathSplicesID(po.Path) {
-		return errResult(&providerError{Class: classValidation, FieldPath: "plan.provider_operations", Message: "the operation of a proposal is a create with no resource id in its path"})
+	if c.operations[po.Operation].role != role {
+		return errResult(&providerError{Class: classValidation, FieldPath: "plan.provider_operations", Message: "the operation of " + abiOp + " is a " + role})
+	}
+	ifMatch := ""
+	if role == roleCreate {
+		if pathSplicesID(po.Path) {
+			return errResult(&providerError{Class: classValidation, FieldPath: "plan.provider_operations", Message: "the operation of a proposal is a create with no resource id in its path"})
+		}
+	} else {
+		if !pathSplicesID(po.Path) {
+			return errResult(&providerError{Class: classValidation, FieldPath: "plan.provider_operations", Message: "the operation of an update proposal names the resource in its path"})
+		}
+		if req.Binding.Revision == "" {
+			return errResult(&providerError{Class: classValidation, FieldPath: "binding.revision", Message: "an update proposal carries the observed revision it is made against"})
+		}
+		ifMatch = req.Binding.Revision
 	}
 	body := renderBody(c, po, config)
 	path := opPath(req.Binding, po.Path)
-	raw, err := callHostSend(marshalSend(proposalIntent, req.Binding, buildSendHTTP(req.Binding, po.Method, path, body, "")))
+	raw, err := callHostSend(marshalSend(proposalIntent, req.Binding, buildSendHTTP(req.Binding, po.Method, path, body, ifMatch)))
 	if err != nil {
 		return errResult(&providerError{Class: classTransport, Message: "proposal: " + err.Error()})
 	}
