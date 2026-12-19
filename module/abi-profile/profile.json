@@ -56,7 +56,7 @@
    "effect": "local",
    "request_schema": {
     "id": "cic:provider:plan-request",
-    "digest": "sha256:55c8f12caf49e519a0bbf5a23e9843355da5bd8f6783e5e932413ba86331971d"
+    "digest": "sha256:af6642262bc8bc7458c397292e1a9fcb3cfb12288347190187b5901405d7568e"
    },
    "response_schema": {
     "id": "cic:provider:plan-response",
