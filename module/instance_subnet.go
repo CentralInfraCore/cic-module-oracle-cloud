@@ -122,7 +122,13 @@ func observeInstanceSubnet(b execBinding, state map[string]json.RawMessage) subn
 	if raw, ok := state["compartmentId"]; !ok || json.Unmarshal(raw, &comp) != nil || !wellFormedOCID("", comp) {
 		return relationUnobserved("the instance state has no usable compartmentId")
 	}
-	status, headers, body, err := actuateSigned("observe", b, "GET", attachmentsQueryPath(b, comp, b.ResourceID), nil, "")
+	rule, ok := subnetDerivation()
+	if !ok {
+		return relationUnknown("the correspondence profile of the instance has no subnet rule")
+	}
+	// the read is made under the operation the profile names for it (its own entry in the operator's send policy, with its own path and
+	// query), not under "observe": that entry names the read of the instance itself, one path, and a list read cannot be admitted under it
+	status, headers, body, err := actuateSigned(rule.Read, b, "GET", attachmentsQueryPath(b, comp, b.ResourceID), nil, "")
 	if err != nil {
 		return deriveInstanceSubnet(b.ResourceID, getOutcome{Transport: err.Error()}, "")
 	}
