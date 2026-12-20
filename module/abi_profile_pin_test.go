@@ -86,7 +86,7 @@ func TestABIProfilePinMatchesTheProfileAndItsSchemas(t *testing.T) {
 		}
 	}
 	// the host's own list reads are declared by both sides as reads that take no payload, so the gate can grant them and nothing else
-	for _, name := range []string{"list_vcns", "list_subnets"} {
+	for _, name := range []string{"list_vcns", "list_subnets", "list_instances"} {
 		if !slices.Contains(names, name) || !strings.Contains(string(manifest), "    - "+name+"\n") {
 			t.Fatalf("%s is not declared by both the profile and project.yaml", name)
 		}
