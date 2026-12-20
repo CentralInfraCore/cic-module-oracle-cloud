@@ -1129,6 +1129,10 @@ func Observe(auth, data []byte) ([]byte, error) {
 		if rel := observeInstanceSubnet(req.Binding, state); rel.State == covObserved {
 			eff["subnetId"] = json.RawMessage(strconv.Quote(rel.SubnetID))
 		}
+		// likewise the boot volume and its size: two more reads, the second of the identifier the first named, and only a proven value is reported
+		if bv, ok := observeInstanceBootVolume(req.Binding, state); ok {
+			eff["bootVolume"] = bv
+		}
 	}
 	return okResult(observation{
 		State:           state,

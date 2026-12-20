@@ -41,8 +41,12 @@ var subnetCorrespondence []byte
 // it keeps no second, hand-written statement of the same rules.
 var embeddedCorrespondences = [][]byte{vcnCorrespondence, instanceCorrespondence, subnetCorrespondence}
 
-// profileKind is the kind of a correspondence document.
+// profileKind is the kind of a correspondence document of version 1, and profileKindV2 the kind of one that may also derive a value from a
+// related read (ruleSelectRelated). A document of version 1 cannot use that rule.
 const profileKind = "CICEffectiveConfigProfileV1"
+
+// profileKindV2 is the kind of a correspondence document that may carry ruleSelectRelated.
+const profileKindV2 = "CICEffectiveConfigProfileV2"
 
 // derivation fills a config field by a rule: from a state field (bool-from-nonempty,
 // bool-invert, rename), or from the list read of another resource (select-unique).
@@ -59,6 +63,11 @@ type derivation struct {
 	Pick             string                     `json:"pick"`
 	Pattern          string                     `json:"pattern"`
 	SinglePageHeader string                     `json:"single_page_header"`
+	// The members of select-related: the related read's operation, the member of its answer that has to be the identifier the list named,
+	// and the member whose number is taken.
+	ThenRead string `json:"then_read"`
+	ThenID   string `json:"then_id"`
+	ThenPick string `json:"then_pick"`
 }
 
 // profileDoc is the part of a correspondence document this module reads: the verifier reads the rest (operations, projection).
@@ -88,7 +97,7 @@ func correspondences() map[string][]derivation {
 	corrCache = map[string][]derivation{}
 	for _, raw := range embeddedCorrespondences {
 		var c profileDoc
-		if err := json.Unmarshal(raw, &c); err != nil || c.Kind != profileKind || c.ResourceKind == "" {
+		if err := json.Unmarshal(raw, &c); err != nil || (c.Kind != profileKind && c.Kind != profileKindV2) || c.ResourceKind == "" {
 			continue
 		}
 		corrCache[c.ResourceKind] = c.Derivations
@@ -118,6 +127,10 @@ func applyDerivations(kind string, state, eff map[string]json.RawMessage) {
 
 // ruleSelectUnique is the rule of a value that depends on the list read of another resource.
 const ruleSelectUnique = "select-unique"
+
+// ruleSelectRelated is the rule of a value that depends on the list read of another resource and on the read of the object that list names
+// (version 2 of the profile).
+const ruleSelectRelated = "select-related"
 
 // selectUnique applies a select-unique derivation to the elements of a list that is known to be a whole page: the member d.Pick of
 // the one element that satisfies every d.Where equality, provided it also satisfies d.Require and, when d.Pattern is set, has

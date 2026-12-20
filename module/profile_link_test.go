@@ -19,7 +19,7 @@ import (
 // pinnedProfileDigests are the digests of the correspondence documents the relay pins (its test holds the same values).
 var pinnedProfileDigests = map[string]string{
 	"cic:network:vcn":      "sha256:81d5c26b320b1d9cb80714a0eaee958d2e2595e1fb91d4f2b2a96592889b5e65",
-	"cic:compute:instance": "sha256:7ea0b0b5d11f2f472d4c5cfff31d8bc1cacf86715a4d98a8016d3e01e025b859",
+	"cic:compute:instance": "sha256:bf445bef3b1d82d0722063bebcf16dc003cd6d6438be2c6ef9928608a353da1b",
 	"cic:network:subnet":   "sha256:d864247eb3afb41b1760a5b2000b8224fe7713b5a26ae7309e3e9b03db173af2",
 }
 
@@ -39,7 +39,7 @@ func TestTheProfilesProjectionIsTheContractsFieldsAndItIsTheOneDefinition(t *tes
 		if err := json.Unmarshal(raw, &p); err != nil {
 			t.Fatal(err)
 		}
-		if p.Kind != profileKind || p.ResourceKind != kind {
+		if (p.Kind != profileKind && p.Kind != profileKindV2) || p.ResourceKind != kind {
 			t.Errorf("%s: kind %q resource_kind %q", kind, p.Kind, p.ResourceKind)
 		}
 		var fields []string
@@ -71,6 +71,10 @@ func TestEveryDerivationOfTheDocumentsIsOneTheModuleApplies(t *testing.T) {
 			case ruleSelectUnique:
 				if d.Read == "" || len(d.Where) == 0 || d.Pick == "" || d.SinglePageHeader == "" {
 					t.Errorf("%s.%s: an incomplete select-unique", kind, d.Field)
+				}
+			case ruleSelectRelated:
+				if d.Read == "" || len(d.Where) == 0 || d.Pick == "" || d.SinglePageHeader == "" || d.ThenRead == "" || d.ThenID == "" || d.ThenPick == "" || d.Pattern == "" {
+					t.Errorf("%s.%s: an incomplete select-related", kind, d.Field)
 				}
 			default:
 				t.Errorf("%s.%s: rule %q is not one the module applies", kind, d.Field, d.Rule)
