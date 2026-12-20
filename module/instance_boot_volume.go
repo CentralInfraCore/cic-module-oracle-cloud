@@ -21,7 +21,6 @@ package main
 import (
 	"encoding/json"
 	"net/url"
-	"regexp"
 	"strings"
 )
 
@@ -31,8 +30,41 @@ const (
 	bootVolumesPath           = "/bootVolumes/"
 )
 
-// nonNegativeNumber is the form of a JSON number that is not negative and not written as anything else.
-var nonNegativeNumber = regexp.MustCompile(`^(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$`)
+// isNonNegativeNumber reports whether s is a JSON number (RFC 8259) that is not negative. It is written out and not a regular expression held
+// in a package variable: the host runs no _start, so a package variable that needs an initializer is never set in the module.
+func isNonNegativeNumber(s string) bool {
+	i, n := 0, len(s)
+	digits := func() int {
+		start := i
+		for i < n && s[i] >= '0' && s[i] <= '9' {
+			i++
+		}
+		return i - start
+	}
+	if i < n && s[i] == '0' {
+		i++
+	} else if i < n && s[i] >= '1' && s[i] <= '9' {
+		digits()
+	} else {
+		return false
+	}
+	if i < n && s[i] == '.' {
+		i++
+		if digits() == 0 {
+			return false
+		}
+	}
+	if i < n && (s[i] == 'e' || s[i] == 'E') {
+		i++
+		if i < n && (s[i] == '+' || s[i] == '-') {
+			i++
+		}
+		if digits() == 0 {
+			return false
+		}
+	}
+	return i == n
+}
 
 // bootVolumeDerivation is the profile's rule for the instance's bootVolume.
 func bootVolumeDerivation() (derivation, bool) {
@@ -73,7 +105,7 @@ func deriveBootVolume(d derivation, instanceID string, attach getOutcome, nextPa
 		return nil, false
 	}
 	size, held := answer[d.ThenPick]
-	if !held || !nonNegativeNumber.MatchString(strings.TrimSpace(string(size))) {
+	if !held || !isNonNegativeNumber(strings.TrimSpace(string(size))) {
 		return nil, false
 	}
 	quoted, _ := json.Marshal(id)

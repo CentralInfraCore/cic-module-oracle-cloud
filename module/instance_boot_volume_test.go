@@ -219,3 +219,16 @@ func TestOtherKindsMakeNoBootVolumeRead(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestANonNegativeNumberIsAJSONNumberWithoutASign(t *testing.T) {
+	for _, in := range []string{"0", "50", "50.5", "0.5", "1e3", "1E+3", "2.5e-2", "100"} {
+		if !isNonNegativeNumber(in) {
+			t.Errorf("%q is a non-negative JSON number", in)
+		}
+	}
+	for _, in := range []string{"", "-1", "+1", "01", ".5", "5.", "1e", "1e+", "0x10", "1/2", `"5"`, "null", "true", "5 ", " 5", "1.2.3", "e5", "NaN", "Infinity", "--1"} {
+		if isNonNegativeNumber(in) {
+			t.Errorf("%q is not a non-negative JSON number", in)
+		}
+	}
+}
