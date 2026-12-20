@@ -37,6 +37,18 @@ const (
 	opDeleteSubnet = "delete_subnet"
 )
 
+// kindInstance is the resource kind the proposals of a compute instance are for.
+const kindInstance = "cic:compute:instance"
+
+// The ABI operations that propose the writes of a compute instance (LaunchInstance, UpdateInstance, TerminateInstance); each is also the
+// operation token of the write in the operator's send policy and in the Decision. The same mechanism as the VCN's and the subnet's: an
+// instance only differs in that the provider answers a launch before the instance exists in its final state.
+const (
+	opCreateInstance = "create_instance"
+	opUpdateInstance = "update_instance"
+	opDeleteInstance = "delete_instance"
+)
+
 // proposalResult is what the module reports of its own proposal: the request it handed to the host, by its digests. The request
 // itself is held by the host.
 type proposalResult struct {
@@ -76,6 +88,21 @@ func ProposeUpdateSubnet(auth, data []byte) ([]byte, error) {
 // update change (a create-only or reserved field is never rendered into it).
 func ProposeUpdateVcn(auth, data []byte) ([]byte, error) {
 	return proposeWrite(data, opUpdateVcn, kindVcn, roleUpdate)
+}
+
+// ProposeCreateInstance is ProposeCreateVcn for a compute instance.
+func ProposeCreateInstance(auth, data []byte) ([]byte, error) {
+	return proposeWrite(data, opCreateInstance, kindInstance, roleCreate)
+}
+
+// ProposeUpdateInstance is ProposeUpdateVcn for a compute instance.
+func ProposeUpdateInstance(auth, data []byte) ([]byte, error) {
+	return proposeWrite(data, opUpdateInstance, kindInstance, roleUpdate)
+}
+
+// ProposeDeleteInstance is ProposeDeleteVcn for a compute instance: the terminate request of the bound instance.
+func ProposeDeleteInstance(auth, data []byte) ([]byte, error) {
+	return proposeDelete(data, opDeleteInstance, kindInstance)
 }
 
 // proposeWrite is the one proposal mechanism of the create and the update of every kind it serves: the checks of execute, exactly one provider operation of the wanted role,

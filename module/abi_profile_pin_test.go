@@ -96,7 +96,7 @@ func TestABIProfilePinMatchesTheProfileAndItsSchemas(t *testing.T) {
 			}
 		}
 	}
-	if !slices.Equal(admitted, []string{"describe", "observe", "plan", "create_vcn", "update_vcn", "delete_vcn", "create_subnet", "update_subnet", "delete_subnet"}) {
-		t.Fatalf("admitted operations %v, want describe, observe, plan and the VCN and subnet proposals only", admitted)
+	if !slices.Equal(admitted, []string{"describe", "observe", "plan", "create_vcn", "update_vcn", "delete_vcn", "create_subnet", "update_subnet", "delete_subnet", "create_instance", "update_instance", "delete_instance"}) {
+		t.Fatalf("admitted operations %v, want describe, observe, plan and the VCN, subnet and instance proposals only", admitted)
 	}
 }

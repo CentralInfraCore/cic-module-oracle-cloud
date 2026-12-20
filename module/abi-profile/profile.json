@@ -56,7 +56,7 @@
    "effect": "local",
    "request_schema": {
     "id": "cic:provider:plan-request",
-    "digest": "sha256:e53250e8458595d484889ef0aeed8b315f60e07292318b3322d8b957e018e43c"
+    "digest": "sha256:f840ce49a186061f727ee1fb948139244481595dee6decf0a0b6f53d4b2d6dea"
    },
    "response_schema": {
     "id": "cic:provider:plan-response",
@@ -213,6 +213,45 @@
    "request_schema": {
     "id": "cic:provider:delete-subnet-request",
     "digest": "sha256:d9b5ec59df3a111c0ab85626f33866cea573cb9678ffe4fd63ff88f3e1e07a89"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "create_instance",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:create-instance-request",
+    "digest": "sha256:bdfe2a4d71623b3f9e61985af5dd681ec4d238c85a67b3bdda18f457dbab2830"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "update_instance",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:update-instance-request",
+    "digest": "sha256:c02dcc20781e6103c7ddbd046e51215baaaf22269aca95b91e547eb71253a142"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "delete_instance",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:delete-instance-request",
+    "digest": "sha256:d0c7d66808814b1ba065c9a56c077f425a1cb4de767089d682ce187eea9d51b7"
    },
    "response_schema": {
     "id": "cic:provider:proposal",
