@@ -129,6 +129,19 @@
    }
   },
   {
+   "name": "list_vnic_attachments",
+   "host_boundary": "sign+send",
+   "effect": "external-read",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
    "name": "invoke",
    "host_boundary": "sign+send",
    "effect": "external-write",
