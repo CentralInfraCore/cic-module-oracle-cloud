@@ -58,6 +58,8 @@ func TestDeriveBootVolume(t *testing.T) {
 		{"the attached volume and its size", good, "", ok200(volumeBody(tBoot, 50)), `{"id":"` + tBoot + `","sizeInGBs":50}`, tBoot},
 		{"a size of a fraction is kept as written", good, "", ok200(volumeBody(tBoot, 50.5)), `{"id":"` + tBoot + `","sizeInGBs":50.5}`, tBoot},
 		{"no answer to the list", getOutcome{Transport: "timeout"}, "", ok200(volumeBody(tBoot, 50)), "", ""},
+		{"a redirected list", getOutcome{Status: 302, Body: list(t, bootAtt(tInstance, tBoot, "ATTACHED"))}, "", ok200(volumeBody(tBoot, 50)), "", ""},
+		{"a redirected volume read", good, "", getOutcome{Status: 302, Body: volumeBody(tBoot, 50)}, "", tBoot},
 		{"a refused list", getOutcome{Status: 404, Body: []byte(`{}`)}, "", ok200(volumeBody(tBoot, 50)), "", ""},
 		{"a paged list", good, "p2", ok200(volumeBody(tBoot, 50)), "", ""},
 		{"a list that is no list", ok200([]byte(`{"a":1}`)), "", ok200(volumeBody(tBoot, 50)), "", ""},
@@ -174,11 +176,12 @@ func TestObserveInstanceReportsTheBootVolumeOnlyWhenProven(t *testing.T) {
 		vol    []byte
 		status int
 	}{
-		"two attached":           {bootState(), list(t, bootAtt(tInstance, tBoot, "ATTACHED"), bootAtt(tInstance, tBoot2, "ATTACHED")), volumeBody(tBoot, 50), 200},
-		"a refused volume":       {bootState(), list(t, bootAtt(tInstance, tBoot, "ATTACHED")), []byte(`{}`), 404},
-		"another volume":         {bootState(), list(t, bootAtt(tInstance, tBoot, "ATTACHED")), volumeBody(tBoot2, 50), 200},
-		"no size":                {bootState(), list(t, bootAtt(tInstance, tBoot, "ATTACHED")), volumeBody(tBoot, nil), 200},
-		"no availability domain": {instanceState(tComp), list(t, bootAtt(tInstance, tBoot, "ATTACHED")), volumeBody(tBoot, 50), 200},
+		"two attached":                 {bootState(), list(t, bootAtt(tInstance, tBoot, "ATTACHED"), bootAtt(tInstance, tBoot2, "ATTACHED")), volumeBody(tBoot, 50), 200},
+		"a refused volume":             {bootState(), list(t, bootAtt(tInstance, tBoot, "ATTACHED")), []byte(`{}`), 404},
+		"another volume":               {bootState(), list(t, bootAtt(tInstance, tBoot, "ATTACHED")), volumeBody(tBoot2, 50), 200},
+		"no size":                      {bootState(), list(t, bootAtt(tInstance, tBoot, "ATTACHED")), volumeBody(tBoot, nil), 200},
+		"an empty availability domain": {strings.Replace(bootState(), `"availabilityDomain":"AD-1"`, `"availabilityDomain":""`, 1), list(t, bootAtt(tInstance, tBoot, "ATTACHED")), volumeBody(tBoot, 50), 200},
+		"no availability domain":       {instanceState(tComp), list(t, bootAtt(tInstance, tBoot, "ATTACHED")), volumeBody(tBoot, 50), 200},
 	} {
 		t.Run(name, func(t *testing.T) {
 			o, _ := observeBoot(t, c.state, c.att, c.vol, c.status)
