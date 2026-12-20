@@ -68,7 +68,7 @@ abi:
   # module builds the request of a create and the host decides what is sent (propose.go).
   profile:
     id: "cic:provider-controlled-write@0.1.0"
-    digest: "sha256:4e502c520b8a0f9cba03bfaf0f4ff2bbd7a8f27af9c926607556d1c6a943c153"
+    digest: "sha256:2de2f7c1da40c43eaf7c65a7f3b6be13bfe9a322d9fcaf45388a14957d6c5abb"
   # Functions module/module.wasm must export (cicwasm.go:243-247).
   exports:
     - allocate
@@ -76,7 +76,7 @@ abi:
     - Call
   # cic:provider ABI op-strings dispatched by module/abi.go's Call
   # (docs/design/specs/provider-abi.md). describe/validate/plan are host-boundary
-  # "none"; observe/execute/poll/invoke/destroy and the proposals (create_vcn, create_subnet, ...) are "sign+send".
+  # "none"; observe/execute/poll/invoke/destroy, list_vcns/list_subnets (the host's own list reads: declared so the gate can grant them, the module never runs them) and the proposals (create_vcn, create_subnet, ...) are "sign+send".
   operations:
     - describe
     - validate
@@ -84,6 +84,8 @@ abi:
     - plan
     - execute
     - poll
+    - list_vcns
+    - list_subnets
     - invoke
     - destroy
     - create_vcn

@@ -85,6 +85,17 @@ func TestABIProfilePinMatchesTheProfileAndItsSchemas(t *testing.T) {
 			t.Fatalf("declared operation %q is not in the profile", name)
 		}
 	}
+	// the host's own list reads are declared by both sides as reads that take no payload, so the gate can grant them and nothing else
+	for _, name := range []string{"list_vcns", "list_subnets"} {
+		if !slices.Contains(names, name) || !strings.Contains(string(manifest), "    - "+name+"\n") {
+			t.Fatalf("%s is not declared by both the profile and project.yaml", name)
+		}
+		for _, op := range p.Operations {
+			if op.Name == name && (op.Effect != "external-read" || op.Request.ID != "cic:provider:not-admitted") {
+				t.Fatalf("%s is declared as %s with request %s, want an external read that takes no payload", name, op.Effect, op.Request.ID)
+			}
+		}
+	}
 	if !slices.Equal(admitted, []string{"describe", "observe", "plan", "create_vcn", "update_vcn", "delete_vcn", "create_subnet", "update_subnet", "delete_subnet"}) {
 		t.Fatalf("admitted operations %v, want describe, observe, plan and the VCN and subnet proposals only", admitted)
 	}
