@@ -32,8 +32,11 @@ const kindSubnet = "cic:network:subnet"
 // The ABI operations that propose the writes of a subnet; each is also the operation token of the write in the operator's send policy and
 // in the Decision. They are the same mechanism as the VCN's, bound to the other kind.
 const (
+	// opCreateSubnet is the operation token of the proposed create of a subnet.
 	opCreateSubnet = "create_subnet"
+	// opUpdateSubnet is the operation token of the proposed update of a subnet.
 	opUpdateSubnet = "update_subnet"
+	// opDeleteSubnet is the operation token of the proposed delete of a subnet.
 	opDeleteSubnet = "delete_subnet"
 )
 
@@ -44,8 +47,11 @@ const kindInstance = "cic:compute:instance"
 // operation token of the write in the operator's send policy and in the Decision. The same mechanism as the VCN's and the subnet's: an
 // instance only differs in that the provider answers a launch before the instance exists in its final state.
 const (
+	// opCreateInstance is the operation token of the proposed launch of an instance.
 	opCreateInstance = "create_instance"
+	// opUpdateInstance is the operation token of the proposed update of an instance.
 	opUpdateInstance = "update_instance"
+	// opDeleteInstance is the operation token of the proposed termination of an instance.
 	opDeleteInstance = "delete_instance"
 )
 

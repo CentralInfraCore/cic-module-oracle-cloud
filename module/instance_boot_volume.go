@@ -26,8 +26,10 @@ import (
 
 // bootVolumeAttachmentsPath and bootVolumesPath are the OCI core API paths below the binding's base path.
 const (
+	// bootVolumeAttachmentsPath is the path of the boot volume attachment list.
 	bootVolumeAttachmentsPath = "/bootVolumeAttachments"
-	bootVolumesPath           = "/bootVolumes/"
+	// bootVolumesPath is the path prefix of a boot volume read.
+	bootVolumesPath = "/bootVolumes/"
 )
 
 // isNonNegativeNumber reports whether s is a JSON number (RFC 8259) that is not negative. It is written out and not a regular expression held
