@@ -89,6 +89,9 @@ type cicFlowMock struct {
 	// signing or sending anything, the way the relay refuses a target outside the operator policy.
 	// An empty code means "admit this call". outcome is "denied" (default) or "failed".
 	Refuse func(n int, call cicFlowSend) (outcome, code, detail string)
+	// Capture makes the mock a host that collects proposals: a request under the proposal intent is recorded and answered
+	// "captured", and nothing is signed or sent. Every other request is handled as before.
+	Capture bool
 
 	Sent     []cicFlowSend // the GUEST's send requests, in order
 	Signed   []string      // canonical strings the simulated host signed, in order
@@ -128,6 +131,9 @@ func (m *cicFlowMock) handleSend(req []byte) []byte {
 	}
 	m.Sent = append(m.Sent, call)
 
+	if m.Capture && call.Operation == proposalIntent {
+		return []byte(`{"v":1,"outcome":"captured"}`)
+	}
 	if m.Refuse != nil {
 		outcome, code, detail := m.Refuse(len(m.Sent), call)
 		if code != "" {

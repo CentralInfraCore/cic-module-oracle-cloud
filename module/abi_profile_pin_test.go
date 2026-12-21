@@ -38,7 +38,7 @@ func fileDigest(t *testing.T, path string) string {
 }
 
 // The manifest pins the profile bytes, the profile covers every declared operation and pins schema bodies that exist,
-// and only describe and observe can accept a payload.
+// and only describe, observe, plan and the proposals of the VCN and the subnet can accept a payload.
 func TestABIProfilePinMatchesTheProfileAndItsSchemas(t *testing.T) {
 	manifest, err := os.ReadFile(projectYAMLPath)
 	if err != nil {
@@ -85,7 +85,18 @@ func TestABIProfilePinMatchesTheProfileAndItsSchemas(t *testing.T) {
 			t.Fatalf("declared operation %q is not in the profile", name)
 		}
 	}
-	if !slices.Equal(admitted, []string{"describe", "observe"}) {
-		t.Fatalf("admitted operations %v, want describe and observe only", admitted)
+	// the host's own list reads are declared by both sides as reads that take no payload, so the gate can grant them and nothing else
+	for _, name := range []string{"list_vcns", "list_subnets", "list_instances", "list_vnic_attachments", "list_boot_volume_attachments", "get_boot_volume"} {
+		if !slices.Contains(names, name) || !strings.Contains(string(manifest), "    - "+name+"\n") {
+			t.Fatalf("%s is not declared by both the profile and project.yaml", name)
+		}
+		for _, op := range p.Operations {
+			if op.Name == name && (op.Effect != "external-read" || op.Request.ID != "cic:provider:not-admitted") {
+				t.Fatalf("%s is declared as %s with request %s, want an external read that takes no payload", name, op.Effect, op.Request.ID)
+			}
+		}
+	}
+	if !slices.Equal(admitted, []string{"describe", "observe", "plan", "create_vcn", "update_vcn", "delete_vcn", "create_subnet", "update_subnet", "delete_subnet", "create_instance", "update_instance", "delete_instance"}) {
+		t.Fatalf("admitted operations %v, want describe, observe, plan and the VCN, subnet and instance proposals only", admitted)
 	}
 }

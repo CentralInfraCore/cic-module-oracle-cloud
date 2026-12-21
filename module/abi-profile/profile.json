@@ -1,7 +1,7 @@
 {
  "kind": "AbiProfile",
  "profile_version": 1,
- "profile_id": "cic:provider-observation@0.1.0",
+ "profile_id": "cic:provider-controlled-write@0.1.0",
  "required_host_capabilities": [
   "provider-http@1"
  ],
@@ -55,12 +55,12 @@
    "host_boundary": "none",
    "effect": "local",
    "request_schema": {
-    "id": "cic:provider:not-admitted",
-    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+    "id": "cic:provider:plan-request",
+    "digest": "sha256:f840ce49a186061f727ee1fb948139244481595dee6decf0a0b6f53d4b2d6dea"
    },
    "response_schema": {
-    "id": "cic:provider:not-admitted",
-    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+    "id": "cic:provider:plan-response",
+    "digest": "sha256:1c60c609b1f2f3d3193f844e79eb772e7c1e2414f3b2b2dca66074369bcfbfd4"
    }
   },
   {
@@ -78,6 +78,84 @@
   },
   {
    "name": "poll",
+   "host_boundary": "sign+send",
+   "effect": "external-read",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "list_vcns",
+   "host_boundary": "sign+send",
+   "effect": "external-read",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "list_subnets",
+   "host_boundary": "sign+send",
+   "effect": "external-read",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "list_instances",
+   "host_boundary": "sign+send",
+   "effect": "external-read",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "list_vnic_attachments",
+   "host_boundary": "sign+send",
+   "effect": "external-read",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "list_boot_volume_attachments",
+   "host_boundary": "sign+send",
+   "effect": "external-read",
+   "request_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   },
+   "response_schema": {
+    "id": "cic:provider:not-admitted",
+    "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "get_boot_volume",
    "host_boundary": "sign+send",
    "effect": "external-read",
    "request_schema": {
@@ -113,6 +191,123 @@
    "response_schema": {
     "id": "cic:provider:not-admitted",
     "digest": "sha256:86c84cf5f310f42d1d02625f91cacbaedd4f430ef8d7052f87690c82ce4a50cf"
+   }
+  },
+  {
+   "name": "create_vcn",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:create-vcn-request",
+    "digest": "sha256:c6a186dcba3b1dad9f6dcb78cc358fdb388b2bd0cc2954cb9256305f732c4e14"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "update_vcn",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:update-vcn-request",
+    "digest": "sha256:8d28f08b64665651828a3bdee833670a80bb8a9539a77b0d24482af7aeec9a9d"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "delete_vcn",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:delete-vcn-request",
+    "digest": "sha256:2231a1da78bdfa81a623e71e615ce8f79f95c7756c5d9eac33423e4305e3ef7d"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "create_subnet",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:create-subnet-request",
+    "digest": "sha256:e8f2c5ad37787b4a5778aa477e0a862b5a12f42df9c3e0f7193a1ca62f88fc45"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "update_subnet",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:update-subnet-request",
+    "digest": "sha256:193b13e62a284dc6270acb5d04d4f44a7dd7968e879455fcb33b223f7c7f6ef7"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "delete_subnet",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:delete-subnet-request",
+    "digest": "sha256:d9b5ec59df3a111c0ab85626f33866cea573cb9678ffe4fd63ff88f3e1e07a89"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "create_instance",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:create-instance-request",
+    "digest": "sha256:bdfe2a4d71623b3f9e61985af5dd681ec4d238c85a67b3bdda18f457dbab2830"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "update_instance",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:update-instance-request",
+    "digest": "sha256:c02dcc20781e6103c7ddbd046e51215baaaf22269aca95b91e547eb71253a142"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
+   }
+  },
+  {
+   "name": "delete_instance",
+   "host_boundary": "sign+send",
+   "effect": "external-write",
+   "request_schema": {
+    "id": "cic:provider:delete-instance-request",
+    "digest": "sha256:d0c7d66808814b1ba065c9a56c077f425a1cb4de767089d682ce187eea9d51b7"
+   },
+   "response_schema": {
+    "id": "cic:provider:proposal",
+    "digest": "sha256:0fd7a0475d904a52e08771fdbc0ca88b5cafac17f9c95f8b989a398c88c4ceea"
    }
   }
  ]
