@@ -1126,6 +1126,9 @@ func Observe(auth, data []byte) ([]byte, error) {
 	applyDerivations(req.Kind, state, eff)
 	if req.Kind == computeInstanceKind {
 		// the relation to the subnet is not in the instance's state: one more read, and only a proven relation is reported
+		// A subnetId in the instance's own state is not that proof (the provider does not read it back from the instance): it is dropped
+		// from the effective configuration unless the VNIC attachment proves the value, which then replaces it.
+		delete(eff, "subnetId")
 		if rel := observeInstanceSubnet(req.Binding, state); rel.State == covObserved {
 			eff["subnetId"] = json.RawMessage(strconv.Quote(rel.SubnetID))
 		}
